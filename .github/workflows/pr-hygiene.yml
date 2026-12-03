@@ -13,7 +13,7 @@ jobs:
     permissions:
       pull-requests: read
     steps:
-      - uses: amannn/action-semantic-pull-request@2252a14e810aa9b85c2d560bd7070c802206ecf6 # v6.1.2
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
@@ -34,4 +34,4 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - uses: JonathanTSilva/.github/actions/branch-name@519af5c03bfedbe2602670ed6f4995ba806c0a9a # v1.2.1
+      - uses: JonathanTSilva/.github/actions/branch-name@12fc187f54786d448a6368d957a4d1662b661e91 # v1.2.5
