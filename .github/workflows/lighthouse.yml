@@ -82,7 +82,7 @@ jobs:
         if: ${{ inputs.build-command != '' }}
         with:
           package_json_file: ${{ inputs.working-directory }}/package.json
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ inputs.node-version }}
           cache: ${{ inputs.build-command != '' && 'pnpm' || '' }}
@@ -95,7 +95,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           bash -euo pipefail -c "$BUILD_COMMAND"
-      - uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
+      - uses: treosh/lighthouse-ci-action@f7e634c1119b73c70851271c2182a2be93d762a1 # 13.8.0
         with:
           urls: ${{ inputs.urls }}
           budgetPath: ${{ inputs.budget-path != '' && format('{0}/{1}', inputs.working-directory, inputs.budget-path) || '' }}
