@@ -3,6 +3,18 @@ name: security
 on:
   workflow_call:
     inputs:
+      private-local:
+        description: Require the approved repository-scoped Linux worker.
+        type: boolean
+        default: false
+      private-storage-disabled:
+        description: Disable remote Actions caches and artifact uploads.
+        type: boolean
+        default: false
+      runner-label:
+        description: Repository-specific worker label required by private-local.
+        type: string
+        default: ""
       public:
         description: Run the checks that only apply to public repositories (dependency review, Scorecard).
         type: boolean
@@ -13,7 +25,15 @@ permissions: {}
 jobs:
   gitleaks:
     name: secret scan
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(
+      (!inputs.private-local && !inputs.runner-label &&
+      github.repository != 'JonathanTSilva/verto-premium' && github.repository != 'JonathanTSilva/verto' &&
+      '["ubuntu-latest"]') ||
+      (inputs.private-local && inputs.private-storage-disabled &&
+      ((github.repository == 'JonathanTSilva/verto-premium' && inputs.runner-label == 'verto-premium-linux') ||
+      (github.repository == 'JonathanTSilva/verto' && inputs.runner-label == 'verto-desktop-linux')) &&
+      format('["self-hosted","Linux","X64","{0}"]', inputs.runner-label)) ||
+      'invalid-private-local-route') }}
     permissions:
       contents: read
       pull-requests: read
@@ -25,10 +45,15 @@ jobs:
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: ${{ !inputs.private-storage-disabled }}
+          GITLEAKS_ENABLE_COMMENTS: ${{ !inputs.private-storage-disabled }}
 
   dependency-review:
     name: dependency review
-    if: inputs.public && github.event_name == 'pull_request'
+    if: >-
+      inputs.public && !inputs.private-local && !inputs.private-storage-disabled && !inputs.runner-label &&
+      github.repository != 'JonathanTSilva/verto-premium' && github.repository != 'JonathanTSilva/verto' &&
+      github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -41,7 +66,8 @@ jobs:
   scorecard:
     name: OpenSSF Scorecard
     if: >-
-      inputs.public && (
+      inputs.public && !inputs.private-local && !inputs.private-storage-disabled && !inputs.runner-label &&
+      github.repository != 'JonathanTSilva/verto-premium' && github.repository != 'JonathanTSilva/verto' && (
       github.event_name == 'schedule' ||
       (github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
       )

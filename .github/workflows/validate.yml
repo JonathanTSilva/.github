@@ -101,6 +101,8 @@ jobs:
               sys.exit(1)
           print(f"{', '.join(CHECKED)} request nothing beyond the v1.0 caller grants")
           PY
+      - name: Check private-local workflow routes
+        run: uv run --no-project --with pyyaml==6.0.2 python tests/private-local.py
       - name: Lint workflows
         run: uvx --from actionlint-py==1.7.12.25 actionlint
       - name: Audit workflows

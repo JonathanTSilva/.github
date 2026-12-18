@@ -3,6 +3,18 @@ name: node
 on:
   workflow_call:
     inputs:
+      private-local:
+        description: Require the approved repository-scoped Linux worker.
+        type: boolean
+        default: false
+      private-storage-disabled:
+        description: Disable remote Actions caches and artifact uploads.
+        type: boolean
+        default: false
+      runner-label:
+        description: Repository-specific worker label required by private-local.
+        type: string
+        default: ""
       node-version:
         description: Node.js version to run with.
         type: string
@@ -21,7 +33,15 @@ permissions: {}
 jobs:
   check:
     name: lint, types and tests
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(
+      (!inputs.private-local && !inputs.runner-label &&
+      github.repository != 'JonathanTSilva/verto-premium' && github.repository != 'JonathanTSilva/verto' &&
+      '["ubuntu-latest"]') ||
+      (inputs.private-local && inputs.private-storage-disabled &&
+      ((github.repository == 'JonathanTSilva/verto-premium' && inputs.runner-label == 'verto-premium-linux') ||
+      (github.repository == 'JonathanTSilva/verto' && inputs.runner-label == 'verto-desktop-linux')) &&
+      format('["self-hosted","Linux","X64","{0}"]', inputs.runner-label)) ||
+      'invalid-private-local-route') }}
     permissions:
       contents: read
     defaults:
@@ -35,10 +55,12 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: ${{ inputs.working-directory }}/package.json
+          cache: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ inputs.node-version }}
-          cache: pnpm
+          cache: ${{ !inputs.private-storage-disabled && 'pnpm' || '' }}
+          package-manager-cache: ${{ !inputs.private-storage-disabled }}
           cache-dependency-path: ${{ inputs.working-directory }}/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm run --if-present lint
@@ -56,7 +78,7 @@ jobs:
             echo "No coverage/lcov.info produced, skipping the coverage artifact"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ steps.coverage.outputs.found == 'true' }}
+        if: ${{ !inputs.private-storage-disabled && steps.coverage.outputs.found == 'true' }}
         with:
           name: node-coverage
           path: ${{ inputs.working-directory }}/coverage/lcov.info

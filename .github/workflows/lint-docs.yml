@@ -2,13 +2,34 @@ name: lint-docs
 
 on:
   workflow_call:
+    inputs:
+      private-local:
+        description: Require the approved repository-scoped Linux worker.
+        type: boolean
+        default: false
+      private-storage-disabled:
+        description: Disable remote Actions caches and artifact uploads.
+        type: boolean
+        default: false
+      runner-label:
+        description: Repository-specific worker label required by private-local.
+        type: string
+        default: ""
 
 permissions: {}
 
 jobs:
   markdown:
     name: markdownlint
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(
+      (!inputs.private-local && !inputs.runner-label &&
+      github.repository != 'JonathanTSilva/verto-premium' && github.repository != 'JonathanTSilva/verto' &&
+      '["ubuntu-latest"]') ||
+      (inputs.private-local && inputs.private-storage-disabled &&
+      ((github.repository == 'JonathanTSilva/verto-premium' && inputs.runner-label == 'verto-premium-linux') ||
+      (github.repository == 'JonathanTSilva/verto' && inputs.runner-label == 'verto-desktop-linux')) &&
+      format('["self-hosted","Linux","X64","{0}"]', inputs.runner-label)) ||
+      'invalid-private-local-route') }}
     permissions:
       contents: read
     steps:
@@ -21,7 +42,15 @@ jobs:
 
   links:
     name: link check
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(
+      (!inputs.private-local && !inputs.runner-label &&
+      github.repository != 'JonathanTSilva/verto-premium' && github.repository != 'JonathanTSilva/verto' &&
+      '["ubuntu-latest"]') ||
+      (inputs.private-local && inputs.private-storage-disabled &&
+      ((github.repository == 'JonathanTSilva/verto-premium' && inputs.runner-label == 'verto-premium-linux') ||
+      (github.repository == 'JonathanTSilva/verto' && inputs.runner-label == 'verto-desktop-linux')) &&
+      format('["self-hosted","Linux","X64","{0}"]', inputs.runner-label)) ||
+      'invalid-private-local-route') }}
     permissions:
       contents: read
     steps:

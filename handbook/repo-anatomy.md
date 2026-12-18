@@ -98,6 +98,27 @@ Opt-in workflows, each added to `ci.yml` only when a repo wants it:
 | `bench` | Benchmarks compared with the history on `gh-pages`, alert on a regression | A `gh-pages` branch for the history |
 | `reports` | Allure report published to `gh-pages` under `/reports/` | An Allure results artifact and a `gh-pages` branch |
 
+### Private-local pilot
+
+The Verto pilot calls `pr-hygiene`, `lint-docs`, `security` and `node` with
+the following inputs, pinned to the reviewed shared workflow commit.
+
+```yaml
+    with:
+      private-local: true
+      private-storage-disabled: true
+      runner-label: verto-premium-linux
+```
+
+Verto Desktop uses `verto-desktop-linux`. Both routes require the repository's
+matching label plus `self-hosted`, `Linux` and `X64`. Invalid or incomplete
+pilot inputs fail route evaluation. Other repositories retain the hosted route
+by default. Private-local requires storage disabled, which disables Node cache
+and coverage upload and Gitleaks artifact upload. Security's public-only
+dependency review and Scorecard checks are skipped. Their static caller
+permission grants do still apply because GitHub validates reusable workflows
+before execution.
+
 ### Coverage
 
 `python` and `go` always upload their coverage file as an artifact (`coverage` and `go-coverage`). `node` does it when called with `coverage: true`, from a `coverage` script that writes `coverage/lcov.info` (artifact `node-coverage`). None of them talks to Codecov, so their permissions did not change. To send the file to Codecov, add a `coverage` job:
