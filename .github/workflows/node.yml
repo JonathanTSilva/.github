@@ -64,8 +64,17 @@ jobs:
           cache-dependency-path: ${{ inputs.working-directory }}/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm run --if-present lint
+        if: ${{ !inputs.private-local }}
+      - run: pnpm run lint
+        if: ${{ inputs.private-local }}
       - run: pnpm run --if-present typecheck
+        if: ${{ !inputs.private-local }}
+      - run: pnpm run typecheck
+        if: ${{ inputs.private-local }}
       - run: pnpm run --if-present test
+        if: ${{ !inputs.private-local }}
+      - run: pnpm run test
+        if: ${{ inputs.private-local }}
       # the "coverage" script must write coverage/lcov.info
       - name: Coverage
         id: coverage
