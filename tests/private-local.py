@@ -110,8 +110,13 @@ class PrivateLocalTest(unittest.TestCase):
                         self.assertRegex(step["uses"], r"@[0-9a-f]{40}$")
                     if "actions/checkout@" in step.get("uses", ""):
                         self.assertEqual(step["with"]["persist-credentials"], "false")
-        gitleaks = load("security")["jobs"]["gitleaks"]["steps"][-1]["env"]
-        self.assertEqual(gitleaks["GITLEAKS_ENABLE_UPLOAD_ARTIFACT"], "${{ !inputs.private-storage-disabled }}")
+        gitleaks = load("security")["jobs"]["gitleaks"]["steps"]
+        action = next(step for step in gitleaks if "gitleaks/gitleaks-action@" in step.get("uses", ""))
+        local = next(step for step in gitleaks if step.get("name") == "Secret scan without Actions storage")
+        self.assertEqual(action["if"], "${{ !inputs.private-storage-disabled }}")
+        self.assertEqual(local["if"], "inputs.private-storage-disabled")
+        self.assertIn("sha256sum -c", local["run"])
+        self.assertIn("git --redact=100", local["run"])
 
 
 if __name__ == "__main__":

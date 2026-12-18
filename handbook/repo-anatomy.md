@@ -114,7 +114,8 @@ Verto Desktop uses `verto-desktop-linux`. Both routes require the repository's
 matching label plus `self-hosted`, `Linux` and `X64`. Invalid or incomplete
 pilot inputs fail route evaluation. Other repositories retain the hosted route
 by default. Private-local requires storage disabled, which disables Node cache
-and coverage upload and Gitleaks artifact upload. Security's public-only
+and coverage upload, and uses the checksum-verified standalone Gitleaks CLI
+to avoid the public action's unconditional cache and artifact upload. Security's public-only
 dependency review and Scorecard checks are skipped. Their static caller
 permission grants do still apply because GitHub validates reusable workflows
 before execution.
